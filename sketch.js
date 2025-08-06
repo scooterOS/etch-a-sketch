@@ -5,8 +5,9 @@ class Sketch {
         this.sqNum = sqNum;
         this.frameSize = frameSize;
         this.sqSize = frameSize/sqNum;
-        this.color = "#ffffff";
+        this.color = "#000";
         this.isCanvasSet = false;
+        this.isMouseDown = false;
     
         this.frame = document.getElementById("frame");
         this.frame.style.width = frameSize + "px";
@@ -72,19 +73,20 @@ class Sketch {
 
         if (!userInput) return;
 
-        const hex = new RegExp("^#([a-fA-F0-9]{3}){1,2}$");
-        const rgb = new RegExp("^rgb\\((([0-1]?[0-9]?[0-9]?|2[0-4][0-9]|25[0-5]),){2}([0-1]?[0-9]?[0-9]?|2[0-4][0-9]|25[0-5])\\)$");
-        const hsl = new RegExp("^hsl\\(([0-2]?[0-9]?[0-9]?|3[0-4][0-9]|35[0-9]),(100|[0-9]{1,2}%),(100|[0-9]{1,2}%)\\)$");
+        const style = new Option().style;
+        style.color = userInput;
 
-        if (!hex.test(userInput) && !rgb.test(userInput) && !hsl.test(userInput)) {
+        if (!style.color) {
             alert(`Error: ${userInput} is not a valid color.`)
             return;
         }
 
-        this.color = userInput;
+        this.color = style.color;
     }
 
-    onHover(ev) {
+    paint(ev, override=false) {
+
+        if (!(this.isMouseDown || override)) return;
 
         ev.target.style.backgroundColor = this.color;
     }
@@ -121,7 +123,10 @@ function main() {
     const colorBtn = document.getElementById("color-btn");
 
     // ADD EVENT LISTENERS
-    sketch.frame.addEventListener("mouseover", (ev) => sketch.onHover(ev));
+    document.addEventListener("mousedown", () => sketch.isMouseDown = true);
+    document.addEventListener("mouseup", () => sketch.isMouseDown = false);
+    sketch.frame.addEventListener("mouseover", (ev) => sketch.paint(ev));
+    sketch.frame.addEventListener("mousedown", (ev) => sketch.paint(ev, true));
     clearBtn.addEventListener("click", () => sketch.clearCanvas());
     resizeBtn.addEventListener("click", () => sketch.resizeCanvas());
     colorBtn.addEventListener("click", () => sketch.newColor());
